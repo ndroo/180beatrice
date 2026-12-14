@@ -1,0 +1,55 @@
+# Deploy to the home server (Proxmox side VM) with Kamal. See .github/workflows/deploy-home.yml.
+service: beatrice-180
+image: ndroo/180beatrice
+
+servers:
+  web:
+    hosts:
+      - <%= ENV.fetch("DEPLOY_HOST") %>
+    options:
+      memory: 768m
+      cpus: 1
+
+ssh:
+  user: deploy
+
+proxy:
+  ssl: false            # Cloudflare handles HTTPS; traffic arrives through the tunnel
+  hosts:
+    - 180beatrice.andrewmcgrath.info
+    - test-180beatrice.andrewmcgrath.info
+  app_port: 3000
+  healthcheck:
+    path: /
+    interval: 3
+    timeout: 5
+
+registry:
+  server: ghcr.io
+  username: ndroo
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+
+builder:
+  arch: amd64
+  cache:
+    type: gha
+
+env:
+  clear:
+    TZ: "America/Toronto"
+  secret:
+    - BOOKING_OWNER_EMAIL
+    - CALENDAR_ID_NORTHERN
+    - CALENDAR_ID_SHOWINGS
+    - CALENDAR_ID_SOUTHERN
+    - GMAIL_APP_PASSWORD
+    - GMAIL_USER
+    - GOOGLE_CLIENT_EMAIL
+    - GOOGLE_PRIVATE_KEY
+    - ICS_URL_NORTHERN
+    - ICS_URL_SOUTHERN
+    - SHOWINGS_ADMIN_KEY
+    - SHOWINGS_INVITE_SECRET
+
+retain_containers: 5   # keep the last 5 versions for instant rollback
