@@ -1,4 +1,5 @@
 import { DateTime } from "luxon";
+import { cached, invalidate, SHOWN_MS } from "@/lib/pageCache";
 import { customAlphabet } from "nanoid";
 import { getAccessToken } from "@/lib/google";
 import { APP_TZ } from "@/lib/config";
@@ -71,6 +72,12 @@ async function listEvents(timeMin: DateTime, timeMax: DateTime): Promise<any[]> 
   return items.filter(e => e.status !== "cancelled" && e.start?.dateTime);
 }
 
+// The windows as the pages show them (home page, /showings): remembered a minute, emptied by every window or showing
+// change here (pageCache.ts). Booking a slot reads them fresh (getSlots, findSlot, the API routes).
+export function listWindowsShown(): Promise<ShowingWindow[]> {
+  return cached("showings:windows", SHOWN_MS, () => listWindows());
+}
+
 // Windows from today onward (past windows are never offered)
 export async function listWindows(unit?: ShowingUnit, opts: { includePast?: boolean } = {}): Promise<ShowingWindow[]> {
   const from = opts.includePast ? startOfToday().minus({ days: 90 }) : startOfToday();
@@ -124,6 +131,7 @@ export async function createWindow(unit: ShowingUnit, startIso: string, endIso: 
     }),
   });
   if (!res.ok) throw new Error(`createWindow failed: ${res.status} ${await res.text()}`);
+  invalidate("showings:"); // shown at once (pageCache.ts)
   const e = await res.json();
   return { id: e.id, unit: unit.code, startIso: iso(e.start.dateTime), endIso: iso(e.end.dateTime), fromAdmin: true };
 }
@@ -135,6 +143,7 @@ export async function deleteWindow(id: string): Promise<void> {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!res.ok && res.status !== 410) throw new Error(`deleteWindow failed: ${res.status} ${await res.text()}`);
+  invalidate("showings:");
 }
 
 // Deterministic event id per unit + slot (Google ids allow a-v and 0-9 only).
@@ -205,6 +214,7 @@ export async function createShowing(params: { unit: ShowingUnit; slot: ShowingSl
     if (res.status === 412) throw new SlotTakenError("That time was just taken");
   }
   if (!res.ok) throw new Error(`createShowing failed: ${res.status} ${await res.text()}`);
+  invalidate("showings:"); // a booked showing shows at once (pageCache.ts)
   return toBooking(await res.json());
 }
 
@@ -215,6 +225,7 @@ export async function cancelShowing(eventId: string): Promise<void> {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!res.ok && res.status !== 410) throw new Error(`cancelShowing failed: ${res.status} ${await res.text()}`);
+  invalidate("showings:"); // a cancelled showing shows at once (pageCache.ts)
 }
 
 // Visitors manage their own booking with reference + email (both must match)

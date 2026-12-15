@@ -1,4 +1,5 @@
 import { JWT } from "google-auth-library";
+import { invalidate } from "@/lib/pageCache";
 import { DateTime } from "luxon";
 import { getCalendarId, GOOGLE_CLIENT_EMAIL, GOOGLE_PRIVATE_KEY, APP_TZ, BOOKING_OWNER_EMAIL } from "@/lib/config";
 import { Spot } from "@/lib/types";
@@ -60,6 +61,7 @@ export async function createEvent(params: {
     throw new Error(`createEvent failed: ${res.status} ${text}`);
   }
   const json = await res.json();
+  invalidate(`ics:${params.spot}`); // a new booking shows at once (pageCache.ts)
   return { id: json.id };
 }
 
@@ -112,6 +114,7 @@ export async function updateEventTime(params: {
     const text = await res.text();
     throw new Error(`updateEventTime failed: ${res.status} ${text}`);
   }
+  invalidate(`ics:${params.spot}`); // a moved booking shows at once (pageCache.ts)
 }
 
 export async function deleteEvent(spot: Spot, eventId: string): Promise<void> {
@@ -125,6 +128,7 @@ export async function deleteEvent(spot: Spot, eventId: string): Promise<void> {
     const text = await res.text();
     throw new Error(`deleteEvent failed: ${res.status} ${text}`);
   }
+  invalidate(`ics:${spot}`); // a cancelled booking shows at once (pageCache.ts)
 }
 
 

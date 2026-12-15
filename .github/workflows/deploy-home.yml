@@ -31,6 +31,15 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
+      # The tests must pass before anything ships (test/: the pages' one-minute memory, Dec 2026). They need only Node.
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        if: ${{ !inputs.rollback_to }}
+        with:
+          node-version: "22"
+      - name: Tests
+        if: ${{ !inputs.rollback_to }}
+        run: npm test
+
       # Join the private Tailscale network for this job only (tag:ci may only reach the
       # side VM's SSH port; the node disappears when the job ends).
       - uses: tailscale/github-action@6cae46e2d796f265265cfcf628b72a32b4d7cade # v3

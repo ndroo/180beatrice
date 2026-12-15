@@ -2,7 +2,7 @@ import { DateTime } from "luxon";
 import s from "./showings.module.css";
 import { BUILDING_ADDRESS, SHOWING_UNITS } from "@/lib/showingUnits";
 import { getListing } from "@/lib/listingai";
-import { listWindows } from "@/lib/showings";
+import { listWindowsShown } from "@/lib/showings";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +10,7 @@ export default async function ShowingsIndex() {
   const now = DateTime.now().setZone("America/Toronto");
   const [listings, windows] = await Promise.all([
     Promise.all(SHOWING_UNITS.map(u => getListing(u.listingId))),
-    listWindows().catch(() => []),
+    listWindowsShown().catch(() => []),
   ]);
   const units = SHOWING_UNITS.map((u, i) => {
     const upcoming = windows.filter(w => w.unit === u.code && DateTime.fromISO(w.endIso) > now);

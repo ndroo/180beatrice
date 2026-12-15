@@ -5,9 +5,9 @@ import { DateTime } from "luxon";
 import s from "./parking/parking.module.css";
 import { SpotMap } from "./parking/ParkingFlow";
 import { Window, DAY, fshort } from "./parking/format";
-import { fetchIcsEvents } from "@/lib/ics";
+import { fetchIcsEventsShown } from "@/lib/ics";
 import { SHOWING_UNITS } from "@/lib/showingUnits";
-import { listWindows } from "@/lib/showings";
+import { listWindowsShown } from "@/lib/showings";
 import { getListing } from "@/lib/listingai";
 import { Spot } from "@/lib/types";
 
@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "180 Beatrice", description: "Parking
 
 async function spotWindows(spot: Spot, now: number): Promise<Window[]> {
   try {
-    const ev = await fetchIcsEvents(spot);
+    const ev = await fetchIcsEventsShown(spot);
     return ev.filter(e => e.end.getTime() > now - DAY).map(e => ({ spot, start: e.start.getTime(), end: e.end.getTime(), reserved: /^reserved\b/i.test(e.summary || "") }));
   } catch { return []; }
 }
@@ -28,7 +28,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
 
   const now = Date.now();
   const nowDt = DateTime.now().setZone("America/Toronto");
-  const [north, south, windows] = await Promise.all([spotWindows("northern", now), spotWindows("southern", now), listWindows().catch(() => [])]);
+  const [north, south, windows] = await Promise.all([spotWindows("northern", now), spotWindows("southern", now), listWindowsShown().catch(() => [])]);
   const all = [...north, ...south];
   const busy = (sp: Spot) => all.find(w => w.spot === sp && now >= w.start && now < w.end);
   const nb = busy("northern"), sb = busy("southern");

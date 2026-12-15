@@ -2,6 +2,7 @@ import ical from "node-ical";
 import { DateTime } from "luxon";
 import { getIcsUrl, APP_TZ } from "@/lib/config";
 import { Spot } from "@/lib/types";
+import { cached, SHOWN_MS } from "@/lib/pageCache";
 
 export interface EventWindow { start: Date; end: Date; summary?: string; description?: string; };
 
@@ -40,6 +41,12 @@ export async function fetchIcsEvents(spot: Spot): Promise<EventWindow[]> {
     console.error(`Error fetching ICS for ${spot}:`, error);
     throw error;
   }
+}
+
+// A spot's calendar as the pages show it: remembered a minute, emptied when a booking changes it (pageCache.ts). The
+// check made when someone books (isAvailable) reads it fresh.
+export function fetchIcsEventsShown(spot: Spot): Promise<EventWindow[]> {
+  return cached(`ics:${spot}`, SHOWN_MS, () => fetchIcsEvents(spot));
 }
 
 export function overlaps(startA: Date, endA: Date, startB: Date, endB: Date): boolean {
