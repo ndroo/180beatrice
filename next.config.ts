@@ -6,6 +6,11 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [{ source: "/heating/legend.html", destination: "/heating/legend", permanent: true }];
   },
+  async headers() {
+    // Some links carry a sign-in, reset or invite token in the address. This keeps browsers from
+    // repeating it as the Referer of later requests, which the web server logs (Dec 23 2026).
+    return [{ source: "/:path*", headers: [{ key: "Referrer-Policy", value: "strict-origin" }] }];
+  },
   async rewrites() {
     return [
       { source: "/heating/:path*", destination: "https://cameras.andrewmcgrath.info/heating/:path*" },
