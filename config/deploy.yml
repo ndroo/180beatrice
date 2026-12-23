@@ -19,6 +19,13 @@ proxy:
     - 180beatrice.andrewmcgrath.info
     - test-180beatrice.andrewmcgrath.info
   app_port: 3000
+  logging:                # for the Traffic dashboard: which site a visitor came from, and their country
+    request_headers:
+      - Cache-Control
+      - Last-Modified
+      - User-Agent
+      - Referer
+      - CF-IPCountry
   healthcheck:
     path: /
     interval: 3
