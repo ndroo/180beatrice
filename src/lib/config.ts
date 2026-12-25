@@ -1,3 +1,4 @@
+import { readKey } from "@/lib/googleKey";
 import { Spot } from "@/lib/types";
 
 // Calendar IDs
@@ -24,7 +25,7 @@ export const ICS_URL_SOUTHERN = sanitizeUrl(RAW_ICS_URL_SOUTHERN);
 
 // Google auth
 export const GOOGLE_CLIENT_EMAIL = (process.env.GOOGLE_CLIENT_EMAIL || "").trim();
-export const GOOGLE_PRIVATE_KEY = (process.env.GOOGLE_PRIVATE_KEY || "").replace(/\\n/g, "\n");
+export const GOOGLE_PRIVATE_KEY = readKey(process.env.GOOGLE_PRIVATE_KEY);
 
 // App settings
 export const APP_TZ = "America/Toronto";
