@@ -49,9 +49,8 @@ export async function POST(req: NextRequest) {
     const finalStartIso = start.toISO({ suppressMilliseconds: true })!;
     const finalEndIso = end.toISO({ suppressMilliseconds: true })!;
     
-    const availability = await isAvailable(spot, finalStartIso, finalEndIso);
-    if (!availability.available) {
-      return new Response(JSON.stringify({ error: "Time not available", conflicts: availability.conflicts }), { status: 409 });
+    if (!(await isAvailable(spot, finalStartIso, finalEndIso))) {
+      return new Response(JSON.stringify({ error: "Time not available" }), { status: 409 });
     }
 
     const ref = nano();
@@ -71,13 +70,14 @@ export async function POST(req: NextRequest) {
         calendarId: spot,
         message: err?.message,
       });
-      return new Response(JSON.stringify({ error: err?.message || "Failed to create event" }), { status: 502 });
+      return new Response(JSON.stringify({ error: "Your booking didn't go through. Please try again." }), { status: 502 });
     }
     const price = calculateBestPrice(finalStartIso, finalEndIso);
     await notifyParkingBooked({ spot, ref, name, email, phone, plate, startIso: finalStartIso, endIso: finalEndIso, price: formatPrice(price.totalCents), manageUrl: `${req.nextUrl.origin}/parking/manage` });
     return new Response(JSON.stringify({ ref, eventId: id, priceCents: price.totalCents }), { status: 200, headers: { "Content-Type": "application/json" } });
-  } catch (e: any) {
-    return new Response(JSON.stringify({ error: e.message || "unexpected" }), { status: 500 });
+  } catch (e) {
+    console.error("book failed", e);
+    return new Response(JSON.stringify({ error: "Your booking didn't go through. Please try again." }), { status: 500 });
   }
 }
 
