@@ -38,5 +38,10 @@ test("an entry with no code or no email can't be opened", () => {
 test("the availability check and a refused booking never pass calendar entries on", () => {
   const src = (p: string) => readFileSync(new URL(`../src/${p}`, import.meta.url), "utf8");
   for (const p of ["app/api/availability/route.ts", "app/api/book/route.ts"]) assert.doesNotMatch(src(p), /conflicts|\bsummary\b|\bdescription\b/, p);
-  assert.match(src("lib/ics.ts"), /isAvailable\([^)]*\): Promise<boolean>/, "isAvailable answers yes or no");
+  assert.match(src("lib/parkingCalendar.ts"), /isAvailable\([^)]*\): Promise<boolean>/, "isAvailable answers yes or no");
+});
+
+test("no private calendar link is saved in the code", () => {
+  for (const f of ["README.md", ".env.example", "config/deploy.yml", ".github/workflows/deploy-home.yml", "src/lib/config.ts"])
+    assert.doesNotMatch(readFileSync(new URL(`../${f}`, import.meta.url), "utf8"), /calendar\/ical\/|ICS_URL/, f);
 });

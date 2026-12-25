@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { isAvailable } from "@/lib/ics";
+import { isAvailable } from "@/lib/parkingCalendar";
 import { Spot } from "@/lib/types";
 
 export const runtime = "nodejs";

@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { fetchIcsEventsShown } from "@/lib/ics";
+import { spotEventsShown } from "@/lib/parkingCalendar";
 import { Spot } from "@/lib/types";
 import { DateTime } from "luxon";
 
@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
 
     const results: any[] = [];
     for (const spot of spots) {
-      const events = await fetchIcsEventsShown(spot);
+      const events = await spotEventsShown(spot);
       for (const e of events) {
         const inRange = (!start || e.end >= start.toJSDate()) && (!end || e.start <= end.toJSDate());
         if (!inRange) continue;

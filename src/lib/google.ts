@@ -62,7 +62,7 @@ export async function createEvent(params: {
     throw new Error(`createEvent failed: ${res.status} ${text}`);
   }
   const json = await res.json();
-  invalidate(`ics:${params.spot}`); // a new booking shows at once (pageCache.ts)
+  invalidate(`parking:${params.spot}`); // a new booking shows at once (pageCache.ts)
   return { id: json.id };
 }
 
@@ -90,7 +90,7 @@ export async function updateEventTime(params: {
     const text = await res.text();
     throw new Error(`updateEventTime failed: ${res.status} ${text}`);
   }
-  invalidate(`ics:${params.spot}`); // a moved booking shows at once (pageCache.ts)
+  invalidate(`parking:${params.spot}`); // a moved booking shows at once (pageCache.ts)
 }
 
 export async function deleteEvent(spot: Spot, eventId: string): Promise<void> {
@@ -104,10 +104,38 @@ export async function deleteEvent(spot: Spot, eventId: string): Promise<void> {
     const text = await res.text();
     throw new Error(`deleteEvent failed: ${res.status} ${text}`);
   }
-  invalidate(`ics:${spot}`); // a cancelled booking shows at once (pageCache.ts)
+  invalidate(`parking:${spot}`); // a cancelled booking shows at once (pageCache.ts)
 }
 
 
+
+export interface SpotEvent extends CalendarItem { start: Date; end: Date }
+
+// Everything in a spot's calendar that touches the given time. Holds customers' details: never send or log these as they are.
+export async function listSpotEvents(spot: Spot, from: DateTime, to: DateTime): Promise<SpotEvent[]> {
+  const accessToken = await getAccessToken();
+  const events: SpotEvent[] = [];
+  let pageToken = "";
+  do {
+    const url = new URL(`${BASE_URL}/calendars/${encodeURIComponent(getCalendarId(spot))}/events`);
+    url.searchParams.set("timeMin", from.toISO()!);
+    url.searchParams.set("timeMax", to.toISO()!);
+    url.searchParams.set("singleEvents", "true");
+    url.searchParams.set("maxResults", "250");
+    if (pageToken) url.searchParams.set("pageToken", pageToken);
+    const res = await fetch(url.toString(), { headers: { Authorization: `Bearer ${accessToken}` }, cache: "no-store" });
+    if (!res.ok) throw new Error(`listSpotEvents failed: ${res.status} ${await res.text()}`);
+    const json = await res.json();
+    // An all-day entry has a date and no time: it runs from midnight to midnight, Eastern
+    const at = (t?: { dateTime?: string; date?: string }) => DateTime.fromISO(t?.dateTime || t?.date || "", { zone: APP_TZ });
+    for (const e of json.items || []) {
+      const start = at(e.start), end = at(e.end);
+      if (start.isValid && end.isValid) events.push({ start: start.toJSDate(), end: end.toJSDate(), summary: e.summary, description: e.description, extendedProperties: e.extendedProperties });
+    }
+    pageToken = json.nextPageToken || "";
+  } while (pageToken);
+  return events;
+}
 
 export interface BookingDetails { spot: Spot; ref: string; id: string; start: string; end: string; plate: string }
 

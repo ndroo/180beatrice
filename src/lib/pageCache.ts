@@ -23,7 +23,7 @@ export function cached<T>(key: string, ttlMs: number, load: () => Promise<T>, no
   return value;
 }
 
-// Forget everything under `prefix` ("ics:northern", "showings:"). A read already on its way still answers whoever asked
+// Forget everything under `prefix` ("parking:northern", "showings:"). A read already on its way still answers whoever asked
 // before the change, but its answer isn't kept: it was stored as the promise it is, and that entry is gone.
 export function invalidate(prefix: string): void {
   for (const key of [...store.keys()]) if (key.startsWith(prefix)) store.delete(key);

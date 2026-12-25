@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { findBooking, updateEventTime, deleteEvent } from "@/lib/google";
-import { isAvailable } from "@/lib/ics";
+import { isAvailable } from "@/lib/parkingCalendar";
 import { calculateBestPrice } from "@/lib/pricing";
 import { DateTime } from "luxon";
 import { APP_TZ, MAX_ADVANCE_DAYS, MAX_BOOKING_DAYS } from "@/lib/config";

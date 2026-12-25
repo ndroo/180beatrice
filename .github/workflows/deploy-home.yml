@@ -90,8 +90,6 @@ jobs:
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GOOGLE_CLIENT_EMAIL: ${{ secrets.GOOGLE_CLIENT_EMAIL }}
           GOOGLE_PRIVATE_KEY: ${{ secrets.GOOGLE_PRIVATE_KEY }}
-          ICS_URL_NORTHERN: ${{ secrets.ICS_URL_NORTHERN }}
-          ICS_URL_SOUTHERN: ${{ secrets.ICS_URL_SOUTHERN }}
           SHOWINGS_ADMIN_KEY: ${{ secrets.SHOWINGS_ADMIN_KEY }}
           SHOWINGS_INVITE_SECRET: ${{ secrets.SHOWINGS_INVITE_SECRET }}
 
@@ -108,7 +106,5 @@ jobs:
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GOOGLE_CLIENT_EMAIL: ${{ secrets.GOOGLE_CLIENT_EMAIL }}
           GOOGLE_PRIVATE_KEY: ${{ secrets.GOOGLE_PRIVATE_KEY }}
-          ICS_URL_NORTHERN: ${{ secrets.ICS_URL_NORTHERN }}
-          ICS_URL_SOUTHERN: ${{ secrets.ICS_URL_SOUTHERN }}
           SHOWINGS_ADMIN_KEY: ${{ secrets.SHOWINGS_ADMIN_KEY }}
           SHOWINGS_INVITE_SECRET: ${{ secrets.SHOWINGS_INVITE_SECRET }}
