@@ -3,6 +3,7 @@ import { invalidate } from "@/lib/pageCache";
 import { DateTime } from "luxon";
 import { getCalendarId, GOOGLE_CLIENT_EMAIL, GOOGLE_PRIVATE_KEY, APP_TZ, BOOKING_OWNER_EMAIL } from "@/lib/config";
 import { Spot } from "@/lib/types";
+import { CalendarItem, cleanCode, codeOf, opens } from "@/lib/bookingAccess";
 
 const GOOGLE_SCOPES = ["https://www.googleapis.com/auth/calendar"]; 
 const BASE_URL = "https://www.googleapis.com/calendar/v3";
@@ -57,37 +58,12 @@ export async function createEvent(params: {
   });
   if (!res.ok) {
     const text = await res.text();
-    console.error("Google createEvent response", { status: res.status, text, calendarId, body });
+    console.error("Google createEvent response", { status: res.status, text });
     throw new Error(`createEvent failed: ${res.status} ${text}`);
   }
   const json = await res.json();
   invalidate(`ics:${params.spot}`); // a new booking shows at once (pageCache.ts)
   return { id: json.id };
-}
-
-export async function findEventByRef(spot: Spot, ref: string): Promise<{ id: string } | null> {
-  const accessToken = await getAccessToken();
-  const calendarId = getCalendarId(spot);
-  // Search by q, limited window +/- 1 year
-  const timeMin = DateTime.now().minus({ years: 1 }).toISO();
-  const timeMax = DateTime.now().plus({ years: 1 }).toISO();
-  const url = new URL(`${BASE_URL}/calendars/${encodeURIComponent(calendarId)}/events`);
-  url.searchParams.set("q", ref);
-  url.searchParams.set("timeMin", timeMin!);
-  url.searchParams.set("timeMax", timeMax!);
-  url.searchParams.set("singleEvents", "true");
-  const res = await fetch(url.toString(), {
-    headers: { Authorization: `Bearer ${accessToken}` },
-  });
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`findEventByRef failed: ${res.status} ${text}`);
-  }
-  const json = await res.json();
-  const item = (json.items || []).find((e: any) =>
-    e.extendedProperties?.private?.ref === ref || e.summary?.includes(ref)
-  );
-  return item ? { id: item.id } : null;
 }
 
 export async function updateEventTime(params: {
@@ -133,10 +109,13 @@ export async function deleteEvent(spot: Spot, eventId: string): Promise<void> {
 
 
 
-export interface BookingDetails { spot: Spot; id: string; start: string; end: string; plate: string }
+export interface BookingDetails { spot: Spot; ref: string; id: string; start: string; end: string; plate: string }
 
-// Looks the code up in both calendars so people only need their code, not the spot.
-export async function findBookingByRef(ref: string): Promise<BookingDetails | null> {
+// Looks in both calendars, so people don't need to know the spot. Google's search also returns partial matches, so the
+// whole code and the email are checked here (bookingAccess.ts).
+export async function findBooking(code: unknown, email: unknown): Promise<BookingDetails | null> {
+  const ref = cleanCode(code);
+  if (!ref) return null;
   const accessToken = await getAccessToken();
   const timeMin = DateTime.now().minus({ years: 1 }).toISO()!;
   const timeMax = DateTime.now().plus({ years: 1 }).toISO()!;
@@ -147,12 +126,12 @@ export async function findBookingByRef(ref: string): Promise<BookingDetails | nu
     url.searchParams.set("timeMax", timeMax);
     url.searchParams.set("singleEvents", "true");
     const res = await fetch(url.toString(), { headers: { Authorization: `Bearer ${accessToken}` } });
-    if (!res.ok) throw new Error(`findBookingByRef failed: ${res.status} ${await res.text()}`);
+    if (!res.ok) throw new Error(`findBooking failed: ${res.status} ${await res.text()}`);
     const json = await res.json();
-    const item = (json.items || []).find((e: any) => e.extendedProperties?.private?.ref === ref || e.summary?.includes(ref));
+    const item = (json.items || []).find((e: CalendarItem) => opens(e, ref, email));
     if (item) {
       const plate = item.extendedProperties?.private?.plate || (item.summary?.match(/\]\s*([^(]+)\s*\(/)?.[1] || "").trim();
-      return { spot, id: item.id, start: item.start?.dateTime || item.start?.date, end: item.end?.dateTime || item.end?.date, plate };
+      return { spot, ref: codeOf(item)!, id: item.id, start: item.start?.dateTime || item.start?.date, end: item.end?.dateTime || item.end?.date, plate };
     }
   }
   return null;
