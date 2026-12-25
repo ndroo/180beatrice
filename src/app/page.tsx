@@ -5,7 +5,7 @@ import { DateTime } from "luxon";
 import s from "./parking/parking.module.css";
 import { SpotMap } from "./parking/ParkingFlow";
 import { Window, DAY, fshort } from "./parking/format";
-import { fetchIcsEventsShown } from "@/lib/ics";
+import { spotEventsShown } from "@/lib/parkingCalendar";
 import { SHOWING_UNITS } from "@/lib/showingUnits";
 import { listWindowsShown } from "@/lib/showings";
 import { getListing } from "@/lib/listingai";
@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "180 Beatrice", description: "Parking
 
 async function spotWindows(spot: Spot, now: number): Promise<Window[]> {
   try {
-    const ev = await fetchIcsEventsShown(spot);
+    const ev = await spotEventsShown(spot);
     return ev.filter(e => e.end.getTime() > now - DAY).map(e => ({ spot, start: e.start.getTime(), end: e.end.getTime(), reserved: /^reserved\b/i.test(e.summary || "") }));
   } catch { return []; }
 }

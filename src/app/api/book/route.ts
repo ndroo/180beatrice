@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { isAvailable } from "@/lib/ics";
+import { isAvailable } from "@/lib/parkingCalendar";
 import { createEvent } from "@/lib/google";
 import { calculateBestPrice, formatPrice } from "@/lib/pricing";
 import { notifyParkingBooked } from "@/lib/notify";
