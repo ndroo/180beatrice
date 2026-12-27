@@ -107,12 +107,12 @@ export const GUIDE = {
   ],
 
   about: {
-    photo: p(9, "Andrew and Jess with Elvis the Beagle"),
+    photo: k("andrew-elvis", "Andrew with Elvis the Beagle"),
     paragraphs: [
-      "My name is Andrew. I have a rescue Beagle named Elvis and a lovely wife, Jess. (The picture was taken during COVID, please excuse our hair.)",
+      "My name is Andrew. I have a rescue Beagle named Elvis.",
       "I was born in Australia and moved to Canada in 2008. We live in the Bellwoods neighbourhood (Queen and Strachan) and have slowly collected apartments and houses across the city over the last 10 years. It's kind of enjoyable, and we get a sense of accomplishment when a quality unit hits the market.",
       "We bounce between our house on Queen West and our cottage in Haliburton. We live nearby, so we're very available to help if anything goes wrong. I'm very handy and can fix almost anything, and we use that to make sure issues are dealt with promptly and to a standard we'd be happy with in our own home.",
-      "Jess has a PhD and works as a freshwater ecologist. I've worked in technology for 20 years, but in April 2018 I stepped away for a while to work with my hands, and the Beatrice renovation was the result. I'm back in my normal field now, but if you ever need help I'm super responsive and keen to lend a hand.",
+      "I've worked in technology for 20 years, but in April 2018 I stepped away for a while to work with my hands, and the Beatrice renovation was the result. I'm back in my normal field now, but if you ever need help I'm super responsive and keen to lend a hand.",
     ],
   },
 
